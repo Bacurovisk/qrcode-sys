@@ -23,8 +23,8 @@ npm run dev
 ```
 
 Pra testar o login de verdade em dev local, preencha `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`
-e/ou `AZURE_AD_CLIENT_ID`/`AZURE_AD_CLIENT_SECRET` no `.env` (veja como gerar cada um nos
-comentários do `.env.example`) — sem isso o botão de login retorna erro do provedor.
+e/ou `AZURE_AD_CLIENT_ID`/`AZURE_AD_CLIENT_SECRET` no `.env` (veja como gerar cada um na seção
+[Login](#login-oauth--google-e-microsoft)) — sem isso o botão de login retorna erro do provedor.
 
 ## Estrutura
 
@@ -156,7 +156,11 @@ usuário e conta vinculada no Postgres. Decisão tomada porque emails transacion
 histórico do projeto — então a saída foi eliminar por completo a necessidade de o app mandar
 email: o Google/Microsoft já garantem que o email da conta é válido.
 
-Credenciais necessárias antes do próximo deploy:
+O login com Google e com Microsoft já está implementado e funcionando. As credenciais
+abaixo só precisam ser criadas num deploy novo (outro domínio ou outro servidor) ou se forem
+trocadas.
+
+Como criar as credenciais:
 
 - **Google**: crie em <https://console.cloud.google.com/apis/credentials> → "Create Credentials"
   → "OAuth client ID" → tipo "Web application". Redirect URI autorizado:
@@ -172,7 +176,10 @@ Credenciais necessárias antes do próximo deploy:
   em Certificates & secrets.
 
 Preencha `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AZURE_AD_CLIENT_ID` e
-`AZURE_AD_CLIENT_SECRET` no `.env` — são server-only, não precisam de build arg no Docker.
+`AZURE_AD_CLIENT_SECRET` no `.env`, junto com `NEXTAUTH_URL` (a URL pública do app) e
+`NEXTAUTH_SECRET`. São server-only: o `docker-compose.yml` repassa essas variáveis ao container
+em runtime, sem build arg. Se `NEXTAUTH_URL` mudar, as redirect URIs cadastradas no Google e no
+Azure precisam mudar junto.
 
 ## Marca (favicon e logo para BIMI)
 
