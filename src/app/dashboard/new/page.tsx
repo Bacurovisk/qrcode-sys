@@ -14,6 +14,7 @@ import {
   type QrKind,
 } from "@/lib/qrContent";
 import { normalizePixAmountInput, qrPayloadSchema } from "@/lib/qrPayloadSchema";
+import { PREVIEW_SLUG } from "@/lib/site";
 import { btnPrimary, card, field, fieldLabel } from "@/lib/ui";
 
 function coerceForPreview(kind: QrKind, payload: Record<string, unknown>): Record<string, unknown> {
@@ -60,7 +61,15 @@ export default function NewQrCodePage() {
   const isStaticOnly = STATIC_ONLY_KINDS.includes(kind);
   const effectiveType = isDynamicOnly ? "DYNAMIC" : isStaticOnly ? "STATIC" : type;
 
-  const previewData = useMemo(() => previewContent(kind, payload), [kind, payload]);
+  const previewData = useMemo(() => {
+    // O dinâmico de verdade codifica /r/<slug>, que só existe depois de criar: a prévia usa
+    // um link do mesmo tamanho (fica igual ao final) que só abre um aviso.
+    if (effectiveType === "DYNAMIC") {
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      return `${origin}/r/${PREVIEW_SLUG}`;
+    }
+    return previewContent(kind, payload);
+  }, [effectiveType, kind, payload]);
   // Mesma validação que o servidor aplica ao criar.
   const payloadValid = useMemo(
     () => qrPayloadSchema.safeParse({ kind, payload }).success,
@@ -73,10 +82,8 @@ export default function NewQrCodePage() {
   } else if (!payloadValid) {
     downloadBlockedReason = "Preencha o conteúdo do QR code corretamente para liberar o download.";
   } else if (effectiveType === "DYNAMIC") {
-    // O preview mostra o conteúdo final, mas o QR dinâmico de verdade aponta
-    // pro link /r/<slug>, que só existe depois de criar.
     downloadBlockedReason =
-      "QR dinâmico: o download fica disponível depois de criar, porque ele aponta para o link de redirecionamento gerado na criação.";
+      "Esta é só uma prévia do visual e ainda não leva a lugar nenhum. Clique em “Criar QR code” para gerar o QR definitivo e liberar o download.";
   }
 
   function handleKindChange(next: QrKind) {

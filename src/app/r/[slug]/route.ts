@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { isBotUserAgent } from "@/lib/bot";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import { clientIp } from "@/lib/clientIp";
+import { PREVIEW_SLUG } from "@/lib/site";
 import { checkRateLimit } from "@/lib/rateLimit";
 import {
   bypassCookieName,
@@ -196,6 +197,16 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
+
+  if (slug === PREVIEW_SLUG) {
+    return page(
+      "Prévia de QR code",
+      `<h1>Isto é só uma prévia</h1>
+       <p>Este QR code foi escaneado da prévia, antes de ser criado. Para ter o QR code definitivo, volte ao qrcode-sys e clique em “Criar QR code”.</p>
+       <a class="btn" href="/dashboard">Ir para seus QR codes</a>`,
+      404
+    );
+  }
 
   const qrCode = await prisma.qrCode.findUnique({ where: { slug } });
   if (!qrCode || qrCode.type !== "DYNAMIC") {

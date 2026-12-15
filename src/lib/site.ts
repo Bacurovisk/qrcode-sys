@@ -9,6 +9,12 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://qrcode.neo
 
 export const SITE_NAME = "qrcode-sys";
 
+/**
+ * Slug da prévia de QR dinâmico antes de criar: mesmo tamanho de um slug real
+ * (mesma densidade no desenho), mas com "i", que o generateSlug nunca usa.
+ */
+export const PREVIEW_SLUG = "preview";
+
 export const DEFAULT_DESCRIPTION =
   "Crie QR codes grátis para link, Pix, Wi-Fi, WhatsApp e contato. Personalize cores, logo e moldura e acompanhe os scans com QR code dinâmico.";
 
