@@ -202,8 +202,8 @@ export async function GET(
     return page(
       "Prévia de QR code",
       `<h1>Isto é só uma prévia</h1>
-       <p>Este QR code foi escaneado da prévia, antes de ser criado. Para ter o QR code definitivo, volte ao qrcode-sys e clique em “Criar QR code”.</p>
-       <a class="btn" href="/dashboard">Ir para seus QR codes</a>`,
+       <p>Este QR code é uma prévia ou um modelo de visual do qrcode-sys e não leva a lugar nenhum. Para ter o seu QR code de verdade, volte ao site e termine a criação.</p>
+       <a class="btn" href="/">Ir para o qrcode-sys</a>`,
       404
     );
   }
