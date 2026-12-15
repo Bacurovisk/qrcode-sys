@@ -5,6 +5,7 @@ import { QrEditor, type QrStyle } from "@/components/QrEditor";
 import { QrPayloadFields, defaultPayloadFor } from "@/components/qr-forms/QrPayloadFields";
 import { buildPix } from "@/lib/qrContent";
 import { pixPayloadSchema } from "@/lib/qrPayloadSchema";
+import { btnPrimary, card } from "@/lib/ui";
 
 const PLACEHOLDER = "Preencha os campos para ver o QR";
 
@@ -36,7 +37,7 @@ export function PixQrGenerator() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-neutral-200 bg-white p-4">
+      <div className={`${card} p-5`}>
         <QrPayloadFields
           kind="PIX"
           payload={payload}
@@ -47,8 +48,8 @@ export function PixQrGenerator() {
         />
       </div>
 
-      <div className="rounded-lg border border-neutral-200 bg-white p-4">
-        <h2 className="text-sm font-medium text-neutral-700">Pix copia e cola</h2>
+      <div className={`${card} p-5`}>
+        <h2 className="text-sm font-semibold text-neutral-900">Pix copia e cola</h2>
         {brCode ? (
           <>
             <textarea
@@ -57,12 +58,12 @@ export function PixQrGenerator() {
               rows={3}
               onFocus={(e) => e.currentTarget.select()}
               aria-label="Código Pix copia e cola"
-              className="mt-2 w-full resize-none rounded-md border border-neutral-300 p-2 font-mono text-xs text-neutral-700"
+              className="mt-2 w-full resize-none rounded-xl border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs text-neutral-700"
             />
             <button
               type="button"
               onClick={handleCopy}
-              className="mt-2 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800"
+              className={`${btnPrimary} mt-3`}
             >
               {copied ? "Copiado!" : "Copiar código"}
             </button>
@@ -75,8 +76,8 @@ export function PixQrGenerator() {
       </div>
 
       <div>
-        <h2 className="text-sm font-medium text-neutral-700">Aparência e download</h2>
-        <div className="mt-2 rounded-lg border border-neutral-200 bg-white p-4">
+        <h2 className="text-sm font-semibold text-neutral-900">Aparência e download</h2>
+        <div className={`${card} mt-2 p-5`}>
           <QrEditor
             data={brCode ?? PLACEHOLDER}
             value={style}

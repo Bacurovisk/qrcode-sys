@@ -3,6 +3,8 @@
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useSyncExternalStore, type ReactNode } from "react";
+import { GridBackdrop } from "@/components/GridBackdrop";
+import { LogoMark } from "@/components/LogoMark";
 
 type ProviderId = "google" | "microsoft-entra-id";
 
@@ -47,11 +49,7 @@ export default function LoginPage() {
 
   return (
     <main className="relative isolate flex flex-1 items-center justify-center overflow-hidden px-4 py-16">
-      {/* Fundo: grade lembrando os módulos de um QR, esmaecida nas bordas. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--color-neutral-200)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-neutral-200)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
-      />
+      <GridBackdrop />
 
       <div className="w-full max-w-sm">
         <Link
@@ -142,27 +140,6 @@ function ProviderButton({
         </span>
       )}
     </button>
-  );
-}
-
-/** Mesmo desenho do src/app/icon.svg. */
-function LogoMark() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
-      <rect width="48" height="48" rx="9" fill="#171717" />
-      {[
-        [6, 6],
-        [28, 6],
-        [6, 28],
-      ].map(([x, y]) => (
-        <g key={`${x}-${y}`}>
-          <rect x={x} y={y} width="14" height="14" fill="#fff" />
-          <rect x={x + 2} y={y + 2} width="10" height="10" fill="#171717" />
-          <rect x={x + 4} y={y + 4} width="6" height="6" fill="#fff" />
-        </g>
-      ))}
-      <rect x="30" y="30" width="6" height="6" fill="#fff" />
-    </svg>
   );
 }
 

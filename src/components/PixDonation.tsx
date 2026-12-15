@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import QRCodeStyling, { type Options } from "qr-code-styling";
 import { buildPix, type PixPayload } from "@/lib/qrContent";
+import { btnPrimary } from "@/lib/ui";
 
 const SUGGESTED_AMOUNTS = [5, 10, 25];
 
@@ -80,7 +81,7 @@ export function PixDonation({ pix }: { pix: Omit<PixPayload, "amount"> }) {
               className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
                 selected
                   ? "border-neutral-900 bg-neutral-900 text-white"
-                  : "border-neutral-300 text-neutral-700 hover:bg-neutral-100"
+                  : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
               }`}
             >
               {opt.label}
@@ -89,7 +90,7 @@ export function PixDonation({ pix }: { pix: Omit<PixPayload, "amount"> }) {
         })}
       </div>
 
-      <div ref={containerRef} className="rounded-lg border border-neutral-200 bg-white p-3" />
+      <div ref={containerRef} className="rounded-xl border border-neutral-200 bg-white p-3 shadow-sm" />
 
       <p className="text-center text-sm text-neutral-600">
         {amount === undefined
@@ -100,7 +101,7 @@ export function PixDonation({ pix }: { pix: Omit<PixPayload, "amount"> }) {
       <button
         type="button"
         onClick={handleCopy}
-        className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800"
+        className={btnPrimary}
       >
         {copied ? "Copiado!" : "Copiar código Pix (copia e cola)"}
       </button>
@@ -115,7 +116,7 @@ export function PixDonation({ pix }: { pix: Omit<PixPayload, "amount"> }) {
             value={payload}
             rows={4}
             onFocus={(e) => e.currentTarget.select()}
-            className="w-full resize-none rounded-md border border-neutral-300 p-2 font-mono text-xs text-neutral-700"
+            className="w-full resize-none rounded-xl border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs text-neutral-700"
           />
         </div>
       )}

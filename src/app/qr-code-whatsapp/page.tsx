@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { Faq } from "@/components/Faq";
+import { GridBackdrop } from "@/components/GridBackdrop";
 import { PublicFooter, PublicHeader } from "@/components/PublicLayout";
 import { WhatsappQrGenerator } from "@/components/WhatsappQrGenerator";
 import { jsonLd, pageMetadata, SITE_NAME, SITE_URL } from "@/lib/site";
+import { btnPrimary, card } from "@/lib/ui";
 
 const TITLE = "Gerador de QR Code para WhatsApp grátis";
 const DESCRIPTION =
@@ -60,60 +63,60 @@ export default function WhatsappQrCodePage() {
       />
       <PublicHeader />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
-        <h1 className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
-          Gerador de QR Code para WhatsApp
-        </h1>
-        <p className="mt-3 max-w-3xl leading-relaxed text-neutral-700">
-          Escolha o país, digite o número com DDD e pronto: quem escanear abre uma conversa com
-          você no WhatsApp, sem precisar salvar o contato, e pode até vir com uma mensagem
-          pronta. Ideal para cartão de visita, balcão, cardápio e embalagens. Sem cadastro: tudo
-          é gerado no seu navegador.
-        </p>
-
-        <div className="mt-8">
-          <WhatsappQrGenerator />
-        </div>
-
-        <section className="mt-12 rounded-lg border border-neutral-200 bg-white p-6">
-          <h2 className="text-xl font-semibold text-neutral-900">
-            Quer contar os scans ou trocar o número depois?
-          </h2>
-          <p className="mt-2 leading-relaxed text-neutral-700">
-            Com uma conta grátis você cria o QR code do WhatsApp como <strong>dinâmico</strong>:
-            dá para trocar o número depois de impresso e acompanhar quantas vezes ele foi
-            escaneado.
-          </p>
-          <Link
-            href="/login"
-            className="mt-4 inline-block rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800"
-          >
-            Criar conta grátis
-          </Link>
-        </section>
-
-        <section className="mt-12">
-          <h2 className="text-xl font-semibold text-neutral-900">Como criar o QR code do WhatsApp</h2>
-          <ol className="mt-4 list-decimal space-y-2 pl-6 leading-relaxed text-neutral-700">
-            <li>Escolha o país do número (Brasil já vem selecionado).</li>
-            <li>Digite o número com DDD, do jeito que preferir: com ou sem espaços, traços e parênteses.</li>
-            <li>Se quiser, escreva uma mensagem pronta para abrir já digitada na conversa.</li>
-            <li>Confira o link gerado e, se quiser, toque em &quot;Testar no WhatsApp&quot;.</li>
-            <li>Personalize cores, logo e moldura e baixe em PNG ou SVG.</li>
-          </ol>
-        </section>
-
-        <section className="mt-12">
-          <h2 className="text-xl font-semibold text-neutral-900">Perguntas frequentes</h2>
-          <div className="mt-4 divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
-            {FAQ.map((item) => (
-              <details key={item.q} className="p-4">
-                <summary className="cursor-pointer font-medium text-neutral-900">{item.q}</summary>
-                <p className="mt-2 leading-relaxed text-neutral-700">{item.a}</p>
-              </details>
-            ))}
+      <main className="flex-1">
+        <section className="relative isolate overflow-hidden">
+          <GridBackdrop />
+          <div className="mx-auto max-w-5xl px-4 pt-14 pb-10">
+            <h1 className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-5xl">
+              Gerador de QR Code para WhatsApp
+            </h1>
+            <p className="mt-3 max-w-3xl text-lg leading-relaxed text-neutral-600">
+              Escolha o país, digite o número com DDD e pronto: quem escanear abre uma conversa com
+              você no WhatsApp, sem precisar salvar o contato, e pode até vir com uma mensagem
+              pronta. Ideal para cartão de visita, balcão, cardápio e embalagens. Sem cadastro: tudo
+              é gerado no seu navegador.
+            </p>
           </div>
         </section>
+
+        <div className="mx-auto max-w-5xl px-4 pb-16">
+          <WhatsappQrGenerator />
+
+          <section className={`${card} mt-12 p-6 sm:p-8`}>
+            <h2 className="text-xl font-semibold tracking-tight text-neutral-900">
+              Quer contar os scans ou trocar o número depois?
+            </h2>
+            <p className="mt-2 leading-relaxed text-neutral-700">
+              Com uma conta grátis você cria o QR code do WhatsApp como <strong>dinâmico</strong>:
+              dá para trocar o número depois de impresso e acompanhar quantas vezes ele foi
+              escaneado.
+            </p>
+            <Link
+              href="/login"
+              className={`${btnPrimary} mt-5`}
+            >
+              Criar conta grátis
+            </Link>
+          </section>
+
+          <section className="mt-12">
+            <h2 className="text-xl font-semibold tracking-tight text-neutral-900">Como criar o QR code do WhatsApp</h2>
+            <ol className="mt-4 list-decimal space-y-2 pl-6 leading-relaxed text-neutral-700">
+              <li>Escolha o país do número (Brasil já vem selecionado).</li>
+              <li>Digite o número com DDD, do jeito que preferir: com ou sem espaços, traços e parênteses.</li>
+              <li>Se quiser, escreva uma mensagem pronta para abrir já digitada na conversa.</li>
+              <li>Confira o link gerado e, se quiser, toque em &quot;Testar no WhatsApp&quot;.</li>
+              <li>Personalize cores, logo e moldura e baixe em PNG ou SVG.</li>
+            </ol>
+          </section>
+
+          <section className="mt-12">
+            <h2 className="text-xl font-semibold tracking-tight text-neutral-900">Perguntas frequentes</h2>
+            <div className="mt-4">
+              <Faq items={FAQ} />
+            </div>
+          </section>
+        </div>
       </main>
 
       <PublicFooter />

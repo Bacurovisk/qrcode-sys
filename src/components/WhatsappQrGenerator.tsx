@@ -6,6 +6,7 @@ import { QrPayloadFields, defaultPayloadFor } from "@/components/qr-forms/QrPayl
 import { whatsappPayloadSchema } from "@/lib/qrPayloadSchema";
 import { LOGO_PRESETS } from "@/lib/qrStyle";
 import { buildWhatsappLink } from "@/lib/whatsapp";
+import { btnPrimary, btnSecondary, card } from "@/lib/ui";
 
 const PLACEHOLDER = "Preencha os campos para ver o QR";
 const WHATSAPP_LOGO = LOGO_PRESETS.find((l) => l.id === "whatsapp")?.uri;
@@ -39,7 +40,7 @@ export function WhatsappQrGenerator() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-neutral-200 bg-white p-4">
+      <div className={`${card} p-5`}>
         <QrPayloadFields
           kind="WHATSAPP"
           payload={payload}
@@ -53,7 +54,7 @@ export function WhatsappQrGenerator() {
             <button
               type="button"
               onClick={handleCopy}
-              className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100"
+              className={btnSecondary}
             >
               {copied ? "Link copiado!" : "Copiar link"}
             </button>
@@ -61,7 +62,7 @@ export function WhatsappQrGenerator() {
               href={link}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800"
+              className={btnPrimary}
             >
               Testar no WhatsApp
             </a>
@@ -70,8 +71,8 @@ export function WhatsappQrGenerator() {
       </div>
 
       <div>
-        <h2 className="text-sm font-medium text-neutral-700">Aparência e download</h2>
-        <div className="mt-2 rounded-lg border border-neutral-200 bg-white p-4">
+        <h2 className="text-sm font-semibold text-neutral-900">Aparência e download</h2>
+        <div className={`${card} mt-2 p-5`}>
           <QrEditor
             data={link ?? PLACEHOLDER}
             value={style}
