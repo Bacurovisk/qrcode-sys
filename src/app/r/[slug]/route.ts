@@ -109,10 +109,48 @@ function turnstileChallengePage(slug: string, errorMsg?: string): NextResponse {
     <h1>Confirme que você não é um robô</h1>
     ${errorMsg ? `<p style="color:#b91c1c">${escapeHtml(errorMsg)}</p>` : ""}
     <p>Detectamos muitos acessos seguidos vindos do seu endereço. Resolva o desafio abaixo para continuar.</p>
-    <form method="POST" action="/r/${encodeURIComponent(slug)}">
-      <div class="cf-turnstile" data-sitekey="${escapeHtml(siteKey)}"></div>
-      <button type="submit" class="btn" style="border:none">Continuar</button>
+    <form id="ts-form" method="POST" action="/r/${encodeURIComponent(slug)}">
+      <div class="cf-turnstile" data-sitekey="${escapeHtml(siteKey)}" data-callback="onTurnstileOk"></div>
+      <p id="ts-status" role="status">Assim que a verificação terminar, você segue automaticamente.</p>
     </form>
+    <script>
+      // Envia sozinho, uma vez só: o token vale para um único uso, e um segundo envio
+      // (botão apertado de novo enquanto o destino carrega) era recusado.
+      var sent = false;
+      var key = 'ts-auto:' + location.pathname;
+      var statusEl = document.getElementById('ts-status'); // não "status": é propriedade do window e vira texto
+      // Se o desafio voltou logo depois de um envio, o cookie de liberação não foi
+      // aceito (navegador bloqueando cookies): parar em vez de reenviar em loop.
+      function recentlySent() {
+        try { return Date.now() - Number(sessionStorage.getItem(key) || 0) < 30000; }
+        catch (e) { return true; }
+      }
+      function onTurnstileOk(token) {
+        if (sent) return;
+        if (recentlySent()) {
+          statusEl.textContent = 'Não conseguimos liberar seu acesso. Verifique se o navegador aceita cookies deste site e tente de novo em 1 minuto.';
+          statusEl.style.color = '#b91c1c';
+          return;
+        }
+        sent = true;
+        try { sessionStorage.setItem(key, String(Date.now())); } catch (e) {}
+        var form = document.getElementById('ts-form');
+        var input = form.querySelector('[name="cf-turnstile-response"]');
+        if (!input) {
+          input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'cf-turnstile-response';
+          form.appendChild(input);
+        }
+        input.value = token;
+        statusEl.textContent = 'Verificado! Abrindo…';
+        form.submit();
+      }
+      // Voltar pelo histórico até aqui: o acesso já foi liberado, não há o que reenviar.
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted && sent) statusEl.textContent = 'Acesso liberado. Escaneie o QR code de novo se precisar.';
+      });
+    </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>`;
 
   return page("Verificação de segurança", body, 429);
