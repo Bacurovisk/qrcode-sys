@@ -290,6 +290,9 @@ export async function POST(
   const form = await request.formData().catch(() => null);
   const token = form?.get("cf-turnstile-response");
 
+  if (typeof token !== "string" || token.length === 0) {
+    console.warn(`turnstile: POST do desafio sem token (form ${form ? "lido" : "ilegível"}, content-type ${request.headers.get("content-type")})`);
+  }
   const valid = typeof token === "string" && token.length > 0 && (await verifyTurnstileToken(token, ip));
   if (!valid) {
     return turnstileChallengePage(slug, "Não foi possível confirmar o desafio. Tente novamente.");

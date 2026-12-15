@@ -17,10 +17,16 @@ export async function verifyTurnstileToken(token: string, ip: string): Promise<b
   const body = new URLSearchParams({ secret, response: token, remoteip: ip });
   try {
     const res = await fetch(VERIFY_URL, { method: "POST", body });
-    if (!res.ok) return false;
-    const data = (await res.json()) as { success?: boolean };
+    if (!res.ok) {
+      console.warn(`turnstile: siteverify respondeu HTTP ${res.status}`);
+      return false;
+    }
+    const data = (await res.json()) as { success?: boolean; "error-codes"?: string[]; hostname?: string };
+    // Sem isto a recusa é muda: os códigos dizem se foi token vencido, repetido, chave trocada etc.
+    if (data.success !== true) console.warn("turnstile: token recusado", data["error-codes"], data.hostname);
     return data.success === true;
-  } catch {
+  } catch (err) {
+    console.warn("turnstile: falha ao consultar siteverify", err);
     return false;
   }
 }
