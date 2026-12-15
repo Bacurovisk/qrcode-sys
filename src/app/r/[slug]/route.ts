@@ -6,7 +6,7 @@ import { buildWhatsappLink } from "@/lib/whatsapp";
 import { clientIp } from "@/lib/clientIp";
 import { checkRateLimit } from "@/lib/rateLimit";
 import {
-  BYPASS_COOKIE_NAME,
+  bypassCookieName,
   bypassCookieValue,
   isBypassCookieValid,
   verifyTurnstileToken,
@@ -92,6 +92,8 @@ function page(title: string, bodyHtml: string, status = 200): NextResponse {
 }
 
 const SCAN_LIMIT = 30;
+// Quem resolveu o desafio ganha um limite maior por 10 min, não acesso ilimitado.
+const SCAN_BYPASS_LIMIT = 300;
 const SCAN_WINDOW_MS = 60_000;
 
 function turnstileChallengePage(slug: string, errorMsg?: string): NextResponse {
@@ -203,8 +205,17 @@ export async function GET(
   const ip = clientIp(request.headers);
   const userAgent = request.headers.get("user-agent") ?? "";
 
-  const bypassed = isBypassCookieValid(request.cookies.get(BYPASS_COOKIE_NAME)?.value, ip);
-  if (!bypassed && !checkRateLimit(`scan:${hashIp(ip)}`, { limit: SCAN_LIMIT, windowMs: SCAN_WINDOW_MS })) {
+  const ipKey = hashIp(ip);
+  const bypassed = isBypassCookieValid(request.cookies.get(bypassCookieName("scan"))?.value, ip, "scan");
+  if (bypassed) {
+    if (!checkRateLimit(`scan-ok:${ipKey}`, { limit: SCAN_BYPASS_LIMIT, windowMs: SCAN_WINDOW_MS })) {
+      // Já resolveu o desafio; outro não adiantaria, então só espera a janela.
+      return NextResponse.json(
+        { error: "Muitos acessos seguidos. Tente de novo em 1 minuto." },
+        { status: 429, headers: { "Retry-After": "60" } }
+      );
+    }
+  } else if (!checkRateLimit(`scan:${ipKey}`, { limit: SCAN_LIMIT, windowMs: SCAN_WINDOW_MS })) {
     return turnstileChallengePage(slug);
   }
 
@@ -354,7 +365,7 @@ export async function POST(
     status: 303,
     headers: { Location: `/r/${encodeURIComponent(slug)}` },
   });
-  response.cookies.set(BYPASS_COOKIE_NAME, bypassCookieValue(ip), {
+  response.cookies.set(bypassCookieName("scan"), bypassCookieValue(ip, "scan"), {
     httpOnly: true,
     secure: true,
     sameSite: "lax",

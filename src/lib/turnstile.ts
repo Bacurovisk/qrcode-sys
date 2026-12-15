@@ -2,8 +2,13 @@ import { createHmac, timingSafeEqual } from "crypto";
 
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
+/** Para qual limite o desafio foi resolvido: cada um tem seu cookie e sua assinatura. */
+export type BypassScope = "scan" | "create";
+
 /** Cookie que marca "resolveu o desafio recentemente", escopado por IP. */
-export const BYPASS_COOKIE_NAME = "ts_ok";
+export function bypassCookieName(scope: BypassScope): string {
+  return `ts_ok_${scope}`;
+}
 const BYPASS_TTL_MS = 10 * 60 * 1000;
 
 export function isTurnstileConfigured(): boolean {
@@ -38,13 +43,14 @@ function sign(payload: string): string {
   return createHmac("sha256", secret).update(payload).digest("hex");
 }
 
-export function bypassCookieValue(ip: string): string {
+export function bypassCookieValue(ip: string, scope: BypassScope): string {
   const expires = Date.now() + BYPASS_TTL_MS;
   const payload = `${ip}.${expires}`;
-  return `${payload}.${sign(payload)}`;
+  // O escopo entra só na assinatura: um cookie de scan copiado para o de criação não vale.
+  return `${payload}.${sign(`${scope}:${payload}`)}`;
 }
 
-export function isBypassCookieValid(cookieValue: string | undefined, ip: string): boolean {
+export function isBypassCookieValid(cookieValue: string | undefined, ip: string, scope: BypassScope): boolean {
   if (!cookieValue) return false;
   // Lê de trás para frente: o IPv4 também tem pontos ("1.2.3.4.<expira>.<assinatura>").
   const parts = cookieValue.split(".");
@@ -57,7 +63,7 @@ export function isBypassCookieValid(cookieValue: string | undefined, ip: string)
   const expires = Number(expiresStr);
   if (!Number.isFinite(expires) || expires < Date.now()) return false;
 
-  const expected = sign(`${cookieIp}.${expiresStr}`);
+  const expected = sign(`${scope}:${cookieIp}.${expiresStr}`);
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
   if (a.length !== b.length) return false;

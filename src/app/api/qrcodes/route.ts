@@ -12,7 +12,7 @@ import { DYNAMIC_ONLY_KINDS, STATIC_ONLY_KINDS } from "@/lib/qrContent";
 import { clientIp } from "@/lib/clientIp";
 import { checkRateLimit } from "@/lib/rateLimit";
 import {
-  BYPASS_COOKIE_NAME,
+  bypassCookieName,
   bypassCookieValue,
   getCookie,
   isBypassCookieValid,
@@ -20,6 +20,8 @@ import {
 } from "@/lib/turnstile";
 
 const CREATE_LIMIT = 20;
+// Quem resolveu o desafio ganha um limite maior por 10 min, não criação ilimitada.
+const CREATE_BYPASS_LIMIT = 200;
 const CREATE_WINDOW_MS = 60_000;
 
 const baseSchema = z.object({
@@ -51,9 +53,18 @@ export async function POST(request: Request) {
 
   const ip = clientIp(request.headers);
   const bypassed = isBypassCookieValid(
-    getCookie(request.headers.get("cookie"), BYPASS_COOKIE_NAME),
-    ip
+    getCookie(request.headers.get("cookie"), bypassCookieName("create")),
+    ip,
+    "create"
   );
+
+  if (bypassed && !checkRateLimit(`create-ok:${session.user.id}`, { limit: CREATE_BYPASS_LIMIT, windowMs: CREATE_WINDOW_MS })) {
+    // Já resolveu o desafio; outro não adiantaria, então só espera a janela.
+    return NextResponse.json(
+      { error: "Muitos QR codes criados em pouco tempo. Tente de novo em 1 minuto." },
+      { status: 429, headers: { "Retry-After": "60" } }
+    );
+  }
 
   let setBypassCookie = false;
   if (!bypassed && !checkRateLimit(`create:${session.user.id}`, { limit: CREATE_LIMIT, windowMs: CREATE_WINDOW_MS })) {
@@ -135,7 +146,7 @@ export async function POST(request: Request) {
 
   const response = NextResponse.json({ qrCode }, { status: 201 });
   if (setBypassCookie) {
-    response.cookies.set(BYPASS_COOKIE_NAME, bypassCookieValue(ip), {
+    response.cookies.set(bypassCookieName("create"), bypassCookieValue(ip, "create"), {
       httpOnly: true,
       secure: true,
       sameSite: "lax",
