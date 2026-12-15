@@ -51,6 +51,9 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+// Mesmo desenho do LogoMark / src/app/icon.svg. Texto fixo, sem dado de usuário.
+const LOGO_SVG = `<svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="9" fill="#171717"/><rect x="6" y="6" width="14" height="14" fill="#fff"/><rect x="8" y="8" width="10" height="10" fill="#171717"/><rect x="10" y="10" width="6" height="6" fill="#fff"/><rect x="28" y="6" width="14" height="14" fill="#fff"/><rect x="30" y="8" width="10" height="10" fill="#171717"/><rect x="32" y="10" width="6" height="6" fill="#fff"/><rect x="6" y="28" width="14" height="14" fill="#fff"/><rect x="8" y="30" width="10" height="10" fill="#171717"/><rect x="10" y="32" width="6" height="6" fill="#fff"/><rect x="30" y="30" width="6" height="6" fill="#fff"/></svg>`;
+
 function page(title: string, bodyHtml: string, status = 200): NextResponse {
   const html = `<!doctype html>
 <html lang="pt-BR">
@@ -59,21 +62,28 @@ function page(title: string, bodyHtml: string, status = 200): NextResponse {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapeHtml(title)}</title>
 <style>
-  body { margin: 0; background: #fafafa; color: #171717; font-family: -apple-system, system-ui, sans-serif; }
-  main { max-width: 420px; margin: 0 auto; padding: 48px 20px; text-align: center; }
-  h1 { font-size: 20px; margin: 0 0 16px; }
-  p { color: #525252; line-height: 1.5; }
-  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 20px; margin-top: 16px; text-align: left; }
-  .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #fafafa; color: #171717; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  /* Grade esmaecida do topo, a mesma do site (GridBackdrop). */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(to right, #e5e5e5 1px, transparent 1px), linear-gradient(to bottom, #e5e5e5 1px, transparent 1px); background-size: 32px 32px; -webkit-mask-image: radial-gradient(ellipse at top, black 15%, transparent 65%); mask-image: radial-gradient(ellipse at top, black 15%, transparent 65%); }
+  main { max-width: 420px; margin: 0 auto; padding: 32px 20px 48px; text-align: center; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 32px; color: #171717; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
+  h1 { font-size: 24px; letter-spacing: -0.02em; margin: 0 0 12px; }
+  p { color: #525252; font-size: 15px; line-height: 1.55; }
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 6px 20px; margin-top: 20px; text-align: left; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
   .row:last-child { border-bottom: none; }
   .label { color: #737373; font-size: 13px; }
   .value { font-weight: 600; word-break: break-word; text-align: right; }
-  button, a.btn { display: inline-block; margin-top: 16px; padding: 10px 20px; background: #171717; color: #fff; border: none; border-radius: 8px; font-size: 14px; text-decoration: none; cursor: pointer; width: 100%; box-sizing: border-box; }
+  button, a.btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 16px; padding: 10px 20px; background: #171717; color: #fff; border: none; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); transition: background 0.15s, transform 0.15s, box-shadow 0.15s; }
+  button:hover, a.btn:hover { background: #262626; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+  button:focus-visible, a.btn:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
   button + button, a.btn + a.btn { margin-top: 8px; }
-  textarea { width: 100%; box-sizing: border-box; margin-top: 12px; padding: 10px; border-radius: 8px; border: 1px solid #d4d4d4; font-size: 12px; font-family: monospace; resize: none; }
+  textarea { width: 100%; margin-top: 16px; padding: 12px; border: 1px solid #e5e5e5; border-radius: 12px; background: #f5f5f5; color: #404040; font-family: ui-monospace, monospace; font-size: 12px; resize: none; }
+  .cf-turnstile { display: flex; justify-content: center; margin-top: 16px; }
 </style>
 </head>
-<body><main>${bodyHtml}</main></body>
+<body><main><a class="brand" href="/">${LOGO_SVG}qrcode-sys</a>${bodyHtml}</main></body>
 </html>`;
   return new NextResponse(html, {
     status,
@@ -252,7 +262,7 @@ export async function GET(
         `<h1>Pagar com Pix</h1>
          <div class="card">
            <div class="row"><span class="label">Recebedor</span><span class="value">${name}</span></div>
-           ${p.amount ? `<div class="row"><span class="label">Valor</span><span class="value">R$ ${p.amount.toFixed(2)}</span></div>` : `<div class="row"><span class="label">Valor</span><span class="value">A definir</span></div>`}
+           ${p.amount ? `<div class="row"><span class="label">Valor</span><span class="value">${p.amount.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span></div>` : `<div class="row"><span class="label">Valor</span><span class="value">A definir</span></div>`}
            ${description ? `<div class="row"><span class="label">Descrição</span><span class="value">${description}</span></div>` : ""}
          </div>
          <textarea id="pix-code" readonly rows="4">${escapeHtml(code)}</textarea>
