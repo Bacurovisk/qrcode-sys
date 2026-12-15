@@ -69,7 +69,7 @@ export default function LoginPage() {
           {errorCode && (
             <p
               role="alert"
-              className="mt-5 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800"
+              className="mt-5 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800"
             >
               {ERROR_MESSAGES[errorCode] ?? DEFAULT_ERROR}
             </p>

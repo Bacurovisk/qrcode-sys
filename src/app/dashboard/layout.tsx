@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { authOptions } from "@/lib/auth";
 import { SignOutButton } from "@/components/SignOutButton";
 import { DonateButton } from "@/components/DonateButton";
+import { LogoMark } from "@/components/LogoMark";
 
 // Área logada: fora do índice (o robots.txt também bloqueia /dashboard).
 export const metadata: Metadata = {
@@ -21,9 +22,13 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="border-b border-neutral-200 bg-white">
+      <header className="sticky top-0 z-20 border-b border-neutral-200/80 bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-          <Link href="/dashboard" className="font-semibold text-neutral-900">
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-2 font-semibold tracking-tight text-neutral-900"
+          >
+            <LogoMark size={24} />
             qrcode-sys
           </Link>
           <nav className="flex items-center gap-2 sm:gap-4">
@@ -35,7 +40,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10">{children}</main>
     </div>
   );
 }

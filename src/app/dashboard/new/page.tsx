@@ -14,6 +14,7 @@ import {
   type QrKind,
 } from "@/lib/qrContent";
 import { normalizePixAmountInput, qrPayloadSchema } from "@/lib/qrPayloadSchema";
+import { btnPrimary, card, field, fieldLabel } from "@/lib/ui";
 
 function coerceForPreview(kind: QrKind, payload: Record<string, unknown>): Record<string, unknown> {
   if (kind === "LOCATION") {
@@ -116,27 +117,27 @@ export default function NewQrCodePage() {
   return (
     <div>
       <Breadcrumbs items={[{ label: "Seus QR codes", href: "/dashboard" }, { label: "Novo QR code" }]} />
-      <h1 className="text-2xl font-semibold text-neutral-900">Novo QR code</h1>
+      <h1 className="text-3xl font-bold tracking-tight text-neutral-900">Novo QR code</h1>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-neutral-700">Nome</label>
+            <label className={fieldLabel}>Nome</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Nome do QR code"
-              className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className={`mt-1 ${field}`}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-neutral-700">Tipo de conteúdo</label>
+            <label className={fieldLabel}>Tipo de conteúdo</label>
             <select
               value={kind}
               onChange={(e) => handleKindChange(e.target.value as QrKind)}
-              className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className={`mt-1 ${field}`}
             >
               {QR_KINDS.map((k) => (
                 <option key={k.value} value={k.value}>
@@ -148,12 +149,12 @@ export default function NewQrCodePage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-neutral-700">Estático ou dinâmico</label>
+          <label className={fieldLabel}>Estático ou dinâmico</label>
           <select
             value={effectiveType}
             disabled={isDynamicOnly || isStaticOnly}
             onChange={(e) => setType(e.target.value as "STATIC" | "DYNAMIC")}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm disabled:bg-neutral-100 disabled:text-neutral-500"
+            className={`mt-1 ${field}`}
           >
             <option value="DYNAMIC">Dinâmico (com estatísticas de scan, editável depois)</option>
             <option value="STATIC">Estático (sem rastreamento, conteúdo fixo)</option>
@@ -173,13 +174,13 @@ export default function NewQrCodePage() {
           )}
         </div>
 
-        <div className="rounded-lg border border-neutral-200 bg-white p-4">
+        <div className={`${card} p-5`}>
           <QrPayloadFields kind={kind} payload={payload} onChange={setPayload} />
         </div>
 
         <div>
-          <h2 className="text-sm font-medium text-neutral-700">Aparência</h2>
-          <div className="mt-2 rounded-lg border border-neutral-200 bg-white p-4">
+          <h2 className="text-sm font-semibold text-neutral-900">Aparência</h2>
+          <div className={`${card} mt-2 p-5`}>
             <QrEditor
               data={previewData}
               value={style}
@@ -190,14 +191,18 @@ export default function NewQrCodePage() {
           </div>
         </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && (
+          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+            {error}
+          </p>
+        )}
 
         {requiresTurnstile && <TurnstileWidget onToken={setTurnstileToken} />}
 
         <button
           type="submit"
           disabled={loading || (requiresTurnstile && !turnstileToken)}
-          className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+          className={btnPrimary}
         >
           {loading ? "Criando..." : "Criar QR code"}
         </button>

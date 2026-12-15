@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import QRCodeStyling from "qr-code-styling";
 import { QrThumb } from "@/components/QrThumb";
+import { btnSecondary, field } from "@/lib/ui";
 import {
   applyPattern,
   applyTemplate,
@@ -71,8 +72,8 @@ function Tile({
       aria-label={label}
       aria-pressed={selected}
       onClick={onClick}
-      className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border-2 bg-white p-1.5 transition-colors ${
-        selected ? "border-neutral-900" : "border-neutral-200 hover:border-neutral-400"
+      className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border-2 bg-white p-1.5 transition ${
+        selected ? "border-neutral-900 shadow-sm" : "border-neutral-200 hover:border-neutral-400"
       }`}
     >
       {children}
@@ -94,7 +95,7 @@ function ColorField({
 
   return (
     <label className="block">
-      <span className="flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-2 py-1.5 focus-within:border-neutral-500">
+      <span className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-2.5 py-2 shadow-sm transition focus-within:border-neutral-900 focus-within:ring-4 focus-within:ring-neutral-900/10">
         <input
           type="text"
           value={draft ?? value}
@@ -113,7 +114,7 @@ function ColorField({
           value={value}
           aria-label={`${label} (seletor)`}
           onChange={(e) => onChange(e.target.value)}
-          className="h-7 w-7 shrink-0 cursor-pointer rounded border border-neutral-300 p-0"
+          className="h-7 w-7 shrink-0 cursor-pointer rounded-md border border-neutral-200 p-0"
         />
       </span>
       <span className="mt-1 block text-xs text-neutral-600">{label}</span>
@@ -202,10 +203,10 @@ export function QrEditor({
   return (
     <div className="flex flex-col gap-6 md:flex-row md:items-start">
       {/* No mobile vem depois das opções: primeiro edita, por último baixa. */}
-      <div className="order-last flex flex-col items-center gap-3 md:sticky md:top-4 md:order-first">
+      <div className="order-last flex flex-col items-center gap-3 md:sticky md:top-20 md:order-first">
         <div
           ref={containerRef}
-          className="rounded-lg border border-neutral-200 bg-white p-3 [&>canvas]:h-auto [&>canvas]:max-w-full"
+          className="rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm [&>canvas]:h-auto [&>canvas]:max-w-full"
         />
         <div className="flex gap-2">
           {(["png", "svg"] as const).map((ext) => (
@@ -215,7 +216,7 @@ export function QrEditor({
               onClick={() => download(ext)}
               disabled={Boolean(downloadBlockedReason)}
               aria-describedby={downloadBlockedReason ? "qr-download-blocked" : undefined}
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+              className={btnSecondary}
             >
               Baixar {ext.toUpperCase()}
             </button>
@@ -282,7 +283,7 @@ export function QrEditor({
           <div className="flex flex-wrap gap-2">
             <label
               title="Enviar imagem"
-              className="flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-neutral-300 bg-white text-xs text-neutral-600 hover:border-neutral-500 focus-within:border-neutral-900"
+              className="flex h-20 w-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-neutral-300 bg-white text-xs text-neutral-600 hover:border-neutral-500 focus-within:border-neutral-900"
             >
               <span aria-hidden="true" className="text-xl leading-none">
                 ⬆
@@ -347,7 +348,7 @@ export function QrEditor({
                     onChange={(e) =>
                       value.frame && onChange({ ...value, frame: { ...value.frame, text: e.target.value } })
                     }
-                    className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                    className={field}
                   />
                   <span className="mt-1 block text-xs text-neutral-600">Texto da moldura</span>
                 </label>

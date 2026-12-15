@@ -9,6 +9,7 @@ import { LocalDateTime } from "@/components/LocalDateTime";
 import { QrPayloadFields } from "@/components/qr-forms/QrPayloadFields";
 import { getStaticContent, QR_KINDS, STATIC_ONLY_KINDS, type QrKind } from "@/lib/qrContent";
 import { qrPayloadSchema } from "@/lib/qrPayloadSchema";
+import { btnPrimary, card, field, fieldLabel } from "@/lib/ui";
 
 type ScanEvent = {
   id: string;
@@ -119,14 +120,14 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
         <Breadcrumbs items={[{ label: "Seus QR codes", href: "/dashboard" }, { label: qrCode.name }]} />
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-semibold text-neutral-900">{qrCode.name}</h1>
+            <h1 className="truncate text-3xl font-bold tracking-tight text-neutral-900">{qrCode.name}</h1>
             <p className="text-sm text-neutral-600">{kindLabel(qrCode.kind)}</p>
           </div>
           <button
             type="button"
             onClick={handleDelete}
             disabled={deleting}
-            className="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+            className="shrink-0 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 shadow-sm transition hover:bg-red-50 disabled:opacity-50"
           >
             {deleting ? "Excluindo..." : "Excluir"}
           </button>
@@ -136,7 +137,7 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
       {/* QRs criados antes de Pix/Wifi virarem só-estáticos: o link /r/ continua
           funcionando (podem estar impressos), mas o uso principal não. */}
       {qrCode.type === "DYNAMIC" && STATIC_ONLY_KINDS.includes(qrCode.kind) && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900">
           <p className="font-medium">
             Este QR {qrCode.kind === "PIX" ? "Pix" : "de Wifi"} é dinâmico e não funciona como deveria.
           </p>
@@ -152,7 +153,7 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
         </div>
       )}
 
-      <div className="order-2 rounded-lg border border-neutral-200 bg-white p-4 md:order-1">
+      <div className={`${card} order-2 p-5 md:order-1`}>
         <QrEditor
           data={encodedData}
           value={style}
@@ -162,15 +163,15 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
         />
       </div>
 
-      <div className="order-1 space-y-4 rounded-lg border border-neutral-200 bg-white p-4 md:order-2">
-        <h2 className="font-medium text-neutral-900">Editar</h2>
+      <div className={`${card} order-1 space-y-4 p-5 md:order-2`}>
+        <h2 className="font-semibold tracking-tight text-neutral-900">Editar</h2>
         <div>
-          <label className="block text-sm font-medium text-neutral-700">Nome</label>
+          <label className={fieldLabel}>Nome</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+            className={`mt-1 ${field}`}
           />
         </div>
         {qrCode.type === "DYNAMIC" ? (
@@ -185,22 +186,26 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
 
       {/* Fora do card de dados pra, no mobile, ficar depois da aparência (salva as duas coisas). */}
       <div className="order-3 space-y-2">
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        {saved && <p className="text-sm text-green-600">Salvo.</p>}
+        {error && (
+          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+            {error}
+          </p>
+        )}
+        {saved && <p className="text-sm font-medium text-green-700">Salvo.</p>}
         <button
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+          className={btnPrimary}
         >
           {saving ? "Salvando..." : "Salvar alterações"}
         </button>
       </div>
 
       {qrCode.type === "DYNAMIC" && (
-        <div className="order-4 rounded-lg border border-neutral-200 bg-white p-4">
-          <h2 className="font-medium text-neutral-900">Estatísticas</h2>
-          <p className="mt-1 text-3xl font-semibold text-neutral-900">{qrCode.totalScans}</p>
+        <div className={`${card} order-4 p-5`}>
+          <h2 className="font-semibold tracking-tight text-neutral-900">Estatísticas</h2>
+          <p className="mt-2 text-4xl font-bold tabular-nums tracking-tight text-neutral-900">{qrCode.totalScans}</p>
           <p className="text-sm text-neutral-600">scans no total</p>
 
           {qrCode.recentScans.length > 0 && (

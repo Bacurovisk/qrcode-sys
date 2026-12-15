@@ -12,9 +12,10 @@ import {
   WHATSAPP_COUNTRIES,
   WHATSAPP_MESSAGE_MAX,
 } from "@/lib/whatsapp";
+import { field, fieldLabel } from "@/lib/ui";
 
-const inputClass = "mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm";
-const labelClass = "block text-sm font-medium text-neutral-700";
+const inputClass = `mt-1 ${field}`;
+const labelClass = fieldLabel;
 
 export function defaultPayloadFor(kind: QrKind): Record<string, unknown> {
   switch (kind) {
