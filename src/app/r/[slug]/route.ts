@@ -298,8 +298,10 @@ export async function POST(
     return turnstileChallengePage(slug, "Não foi possível confirmar o desafio. Tente novamente.");
   }
 
-  const response = NextResponse.redirect(new URL(`/r/${encodeURIComponent(slug)}`, request.url), {
+  // Location relativo: atrás do proxy o request.url é o endereço interno (https://0.0.0.0:3000).
+  const response = new NextResponse(null, {
     status: 303,
+    headers: { Location: `/r/${encodeURIComponent(slug)}` },
   });
   response.cookies.set(BYPASS_COOKIE_NAME, bypassCookieValue(ip), {
     httpOnly: true,
