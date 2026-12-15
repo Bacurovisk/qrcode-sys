@@ -40,7 +40,11 @@ export function bypassCookieValue(ip: string): string {
 
 export function isBypassCookieValid(cookieValue: string | undefined, ip: string): boolean {
   if (!cookieValue) return false;
-  const [cookieIp, expiresStr, sig] = cookieValue.split(".");
+  // Lê de trás para frente: o IPv4 também tem pontos ("1.2.3.4.<expira>.<assinatura>").
+  const parts = cookieValue.split(".");
+  const sig = parts.pop();
+  const expiresStr = parts.pop();
+  const cookieIp = parts.join(".");
   if (!cookieIp || !expiresStr || !sig) return false;
   if (cookieIp !== ip) return false;
 
