@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPageLayout title="Política de Privacidade" lastUpdated="23 de setembro de 2026">
+    <LegalPageLayout title="Política de Privacidade" lastUpdated="15 de dezembro de 2026">
       <LegalP>
         O qrcode-sys é um serviço gratuito para criar e gerenciar QR codes estáticos e dinâmicos.
         Esta página explica quais dados coletamos, para que usamos e quais direitos você tem
@@ -64,6 +64,12 @@ export default function PrivacyPolicyPage() {
         Usamos apenas um cookie essencial de sessão (via NextAuth/Auth.js) para manter você
         logado. Não usamos cookies de publicidade, rastreamento entre sites ou analytics de
         terceiros.
+      </LegalP>
+      <LegalP>
+        Na tela de login, o seu próprio navegador guarda (no armazenamento local, não em cookie)
+        se você entrou pelo Google ou pela Microsoft da última vez, só para destacar esse botão.
+        Essa informação não é enviada ao qrcode-sys, e você pode apagá-la limpando os dados do site
+        no navegador.
       </LegalP>
 
       <LegalH2>4. Com quem compartilhamos dados</LegalH2>
