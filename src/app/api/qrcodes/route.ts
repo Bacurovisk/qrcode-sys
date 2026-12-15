@@ -9,6 +9,7 @@ import { qrPayloadSchema } from "@/lib/qrPayloadSchema";
 import { qrStyleSchema } from "@/lib/qrStyleSchema";
 import { MAX_QR_BODY_BYTES, readJsonBody } from "@/lib/requestBody";
 import { DYNAMIC_ONLY_KINDS, STATIC_ONLY_KINDS } from "@/lib/qrContent";
+import { clientIp } from "@/lib/clientIp";
 import { checkRateLimit } from "@/lib/rateLimit";
 import {
   BYPASS_COOKIE_NAME,
@@ -48,8 +49,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
   }
 
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const ip = forwardedFor?.split(",")[0]?.trim() ?? request.headers.get("x-real-ip") ?? "";
+  const ip = clientIp(request.headers);
   const bypassed = isBypassCookieValid(
     getCookie(request.headers.get("cookie"), BYPASS_COOKIE_NAME),
     ip

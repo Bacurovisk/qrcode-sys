@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isBotUserAgent } from "@/lib/bot";
 import { buildWhatsappLink } from "@/lib/whatsapp";
+import { clientIp } from "@/lib/clientIp";
 import { checkRateLimit } from "@/lib/rateLimit";
 import {
   BYPASS_COOKIE_NAME,
@@ -138,8 +139,7 @@ export async function GET(
     return NextResponse.json({ error: "QR code não encontrado" }, { status: 404 });
   }
 
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const ip = forwardedFor?.split(",")[0]?.trim() ?? request.headers.get("x-real-ip") ?? "";
+  const ip = clientIp(request.headers);
   const userAgent = request.headers.get("user-agent") ?? "";
 
   const bypassed = isBypassCookieValid(request.cookies.get(BYPASS_COOKIE_NAME)?.value, ip);
@@ -275,8 +275,7 @@ export async function POST(
 ) {
   const { slug } = await params;
 
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const ip = forwardedFor?.split(",")[0]?.trim() ?? request.headers.get("x-real-ip") ?? "";
+  const ip = clientIp(request.headers);
 
   const form = await request.formData().catch(() => null);
   const token = form?.get("cf-turnstile-response");
