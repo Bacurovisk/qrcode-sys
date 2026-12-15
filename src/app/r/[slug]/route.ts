@@ -117,6 +117,7 @@ function turnstileChallengePage(slug: string, errorMsg?: string): NextResponse {
       // Envia sozinho, uma vez só: o token vale para um único uso, e um segundo envio
       // (botão apertado de novo enquanto o destino carrega) era recusado.
       var sent = false;
+      var failures = 0;
       var key = 'ts-auto:' + location.pathname;
       var statusEl = document.getElementById('ts-status'); // não "status": é propriedade do window e vira texto
       // Se o desafio voltou logo depois de um envio, o cookie de liberação não foi
@@ -134,17 +135,29 @@ function turnstileChallengePage(slug: string, errorMsg?: string): NextResponse {
         }
         sent = true;
         try { sessionStorage.setItem(key, String(Date.now())); } catch (e) {}
-        var form = document.getElementById('ts-form');
-        var input = form.querySelector('[name="cf-turnstile-response"]');
-        if (!input) {
-          input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = 'cf-turnstile-response';
-          form.appendChild(input);
-        }
-        input.value = token;
         statusEl.textContent = 'Verificado! Abrindo…';
-        form.submit();
+        var target = document.getElementById('ts-form').action;
+        // fetch em vez de form.submit(): a CSP (form-action 'self') barra o redirecionamento
+        // para o destino do QR quando ele nasce de um formulário. Aqui o POST só grava o
+        // cookie de liberação; depois o QR abre como navegação comum.
+        fetch(target, {
+          method: 'POST',
+          body: new URLSearchParams({ 'cf-turnstile-response': token }),
+          redirect: 'manual',
+          credentials: 'same-origin'
+        }).then(function (res) {
+          if (res.type === 'opaqueredirect') location.replace(target);
+          else failed();
+        }, failed);
+      }
+      function failed() {
+        sent = false;
+        try { sessionStorage.removeItem(key); } catch (e) {}
+        statusEl.textContent = 'Não foi possível confirmar o desafio. Tente novamente.';
+        statusEl.style.color = '#b91c1c';
+        // Uma nova tentativa automática só: falhas seguidas não viram loop.
+        failures++;
+        if (failures < 2 && window.turnstile) window.turnstile.reset();
       }
       // Voltar pelo histórico até aqui: o acesso já foi liberado, não há o que reenviar.
       window.addEventListener('pageshow', function (e) {
