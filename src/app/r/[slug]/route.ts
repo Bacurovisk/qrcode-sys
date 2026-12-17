@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isBotUserAgent } from "@/lib/bot";
 import { buildWhatsappLink } from "@/lib/whatsapp";
-import { clientIp } from "@/lib/clientIp";
+import { clientIp, rateLimitIp } from "@/lib/clientIp";
 import { PREVIEW_SLUG } from "@/lib/site";
 import { checkRateLimit } from "@/lib/rateLimit";
 import {
@@ -216,7 +216,7 @@ export async function GET(
   const ip = clientIp(request.headers);
   const userAgent = request.headers.get("user-agent") ?? "";
 
-  const ipKey = hashIp(ip);
+  const ipKey = hashIp(rateLimitIp(ip));
   const bypassed = isBypassCookieValid(request.cookies.get(bypassCookieName("scan"))?.value, ip, "scan");
   if (bypassed) {
     if (!checkRateLimit(`scan-ok:${ipKey}`, { limit: SCAN_BYPASS_LIMIT, windowMs: SCAN_WINDOW_MS })) {
