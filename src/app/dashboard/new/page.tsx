@@ -54,7 +54,8 @@ export default function NewQrCodePage() {
   const [style, setStyle] = useState<QrStyle>({});
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [requiresTurnstile, setRequiresTurnstile] = useState(false);
+  // 0 = sem desafio; cada número novo recria o widget, que assim gera outro token.
+  const [challenge, setChallenge] = useState(0);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
   const isDynamicOnly = DYNAMIC_ONLY_KINDS.includes(kind);
@@ -109,8 +110,9 @@ export default function NewQrCodePage() {
 
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      if (res.status === 429 && body.requiresTurnstile) {
-        setRequiresTurnstile(true);
+      // O token vale uma vez só: se foi enviado, está gasto mesmo quando o erro é outro.
+      if (turnstileToken || (res.status === 429 && body.requiresTurnstile)) {
+        setChallenge((n) => n + 1);
         setTurnstileToken(null);
       }
       setError(body.error ?? "Não foi possível criar o QR code");
@@ -204,11 +206,11 @@ export default function NewQrCodePage() {
           </p>
         )}
 
-        {requiresTurnstile && <TurnstileWidget onToken={setTurnstileToken} />}
+        {challenge > 0 && <TurnstileWidget key={challenge} onToken={setTurnstileToken} />}
 
         <button
           type="submit"
-          disabled={loading || (requiresTurnstile && !turnstileToken)}
+          disabled={loading || (challenge > 0 && !turnstileToken)}
           className={btnPrimary}
         >
           {loading ? "Criando..." : "Criar QR code"}
