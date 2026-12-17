@@ -34,6 +34,8 @@ function kindLabel(kind: QrKind): string {
   return QR_KINDS.find((k) => k.value === kind)?.label ?? kind;
 }
 
+const NO_RESPONSE = "Sem resposta do servidor. Verifique sua internet e tente de novo.";
+
 export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
   const router = useRouter();
   const [name, setName] = useState(qrCode.name);
@@ -85,9 +87,14 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    });
+    }).catch(() => null);
 
     setSaving(false);
+
+    if (!res) {
+      setError(NO_RESPONSE);
+      return;
+    }
 
     if (!res.ok) {
       const resBody = await res.json().catch(() => ({}));
@@ -101,14 +108,15 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
 
   async function handleDelete() {
     if (!confirm("Excluir este QR code? Essa ação não pode ser desfeita.")) return;
+    setError(null);
     setDeleting(true);
-    const res = await fetch(`/api/qrcodes/${qrCode.id}`, { method: "DELETE" });
-    if (res.ok) {
+    const res = await fetch(`/api/qrcodes/${qrCode.id}`, { method: "DELETE" }).catch(() => null);
+    if (res?.ok) {
       router.push("/dashboard");
       router.refresh();
     } else {
       setDeleting(false);
-      setError("Não foi possível excluir");
+      setError(res ? "Não foi possível excluir" : NO_RESPONSE);
     }
   }
 

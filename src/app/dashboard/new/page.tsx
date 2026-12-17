@@ -104,9 +104,17 @@ export default function NewQrCodePage() {
         ...(turnstileToken ? { "X-Turnstile-Token": turnstileToken } : {}),
       },
       body: JSON.stringify({ name, type: effectiveType, kind, payload, style }),
-    });
+    }).catch(() => null);
 
     setLoading(false);
+
+    if (!res) {
+      // O pedido pode ter chegado antes de a conexão cair: avisa para não criar em dobro.
+      setError(
+        "Sem resposta do servidor. Verifique sua internet e, antes de tentar de novo, veja em “Seus QR codes” se ele já foi criado."
+      );
+      return;
+    }
 
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
