@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { QrEditor, type QrStyle } from "@/components/QrEditor";
+import { showToast } from "@/components/Toaster";
 import { QrPayloadFields, defaultPayloadFor } from "@/components/qr-forms/QrPayloadFields";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import {
@@ -128,6 +129,7 @@ export default function NewQrCodePage() {
     }
 
     const { qrCode } = await res.json();
+    showToast("QR code criado com sucesso!");
     router.push(`/dashboard/${qrCode.id}`);
   }
 

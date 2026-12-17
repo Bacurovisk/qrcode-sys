@@ -7,6 +7,7 @@ import { authOptions } from "@/lib/auth";
 import { SignOutButton } from "@/components/SignOutButton";
 import { DonateButton } from "@/components/DonateButton";
 import { LogoMark } from "@/components/LogoMark";
+import { Toaster } from "@/components/Toaster";
 
 // Área logada: fora do índice (o robots.txt também bloqueia /dashboard).
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </div>
       </header>
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10">{children}</main>
+      <Toaster />
     </div>
   );
 }

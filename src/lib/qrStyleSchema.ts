@@ -52,6 +52,7 @@ export const qrStyleSchema = z
         type: z.enum(FRAME_TYPE_VALUES),
         text: z.string().max(FRAME_TEXT_MAX).optional(),
         color: color.optional(),
+        textColor: color.optional(),
       })
       .optional(),
   })

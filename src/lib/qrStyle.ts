@@ -5,7 +5,7 @@ export { FRAME_TEXT_MAX };
 
 export type FrameType = (typeof FRAME_TYPE_VALUES)[number];
 
-export type QrFrame = { type: FrameType; text?: string; color?: string };
+export type QrFrame = { type: FrameType; text?: string; color?: string; textColor?: string };
 
 export type QrStyle = {
   dotsOptions?: { type?: DotType; color?: string };
@@ -19,6 +19,8 @@ export type QrStyle = {
 export const DEFAULT_DOT_COLOR = "#111827";
 export const DEFAULT_BG_COLOR = "#ffffff";
 export const DEFAULT_FRAME_TEXT = "Escaneie";
+/** Texto sobre a faixa, o botão ou o balão da moldura. */
+export const DEFAULT_FRAME_TEXT_COLOR = "#ffffff";
 
 /** Largura de referência: todas as medidas das molduras são escaladas a partir dela. */
 const BASE_SIZE = 260;
@@ -105,6 +107,7 @@ function drawFrame(svg: SVGElement, options: Options, style: QrStyle) {
   const height = options.height ?? BASE_SIZE;
   const k = width / BASE_SIZE;
   const color = frame.color ?? def.defaultColor;
+  const textColor = frame.textColor ?? DEFAULT_FRAME_TEXT_COLOR;
   const label = (frame.text ?? DEFAULT_FRAME_TEXT).slice(0, FRAME_TEXT_MAX);
 
   // O qr-code-styling centraliza o QR no canvas; move ele pro lugar certo
@@ -161,7 +164,7 @@ function drawFrame(svg: SVGElement, options: Options, style: QrStyle) {
         }),
       );
       svg.appendChild(
-        text(svg, label, { x: width / 2, y: barY + bar / 2, maxWidth: width - 24 * k, size: 22 * k, fill: "#ffffff" }),
+        text(svg, label, { x: width / 2, y: barY + bar / 2, maxWidth: width - 24 * k, size: 22 * k, fill: textColor }),
       );
       break;
     }
@@ -170,7 +173,7 @@ function drawFrame(svg: SVGElement, options: Options, style: QrStyle) {
       const y = height - 52 * k;
       svg.appendChild(el(svg, "rect", { x: width * 0.15, y, width: width * 0.7, height: h, rx: h / 2, fill: color }));
       svg.appendChild(
-        text(svg, label, { x: width / 2, y: y + h / 2, maxWidth: width * 0.62, size: 18 * k, fill: "#ffffff" }),
+        text(svg, label, { x: width / 2, y: y + h / 2, maxWidth: width * 0.62, size: 18 * k, fill: textColor }),
       );
       break;
     }
@@ -186,7 +189,7 @@ function drawFrame(svg: SVGElement, options: Options, style: QrStyle) {
         }),
       );
       svg.appendChild(
-        text(svg, label, { x: width / 2, y: y + h / 2, maxWidth: width * 0.62, size: 20 * k, fill: "#ffffff" }),
+        text(svg, label, { x: width / 2, y: y + h / 2, maxWidth: width * 0.62, size: 20 * k, fill: textColor }),
       );
       break;
     }
@@ -194,7 +197,15 @@ function drawFrame(svg: SVGElement, options: Options, style: QrStyle) {
 }
 
 export function frameExtension(getStyle: () => QrStyle) {
-  return (svg: SVGElement, options: Options) => drawFrame(svg, options, getStyle());
+  return (svg: SVGElement, options: Options) => {
+    drawFrame(svg, options, getStyle());
+    if (options.type === "svg") return;
+    // No modo canvas a lib faz btoa(svg), que grava 1 byte por caractere: com "ç" o SVG fica
+    // inválido (e com emoji o btoa falha), e o QR inteiro some. Por isso o texto vai em bytes UTF-8.
+    for (const node of svg.querySelectorAll("text")) {
+      node.textContent = String.fromCharCode(...new TextEncoder().encode(node.textContent ?? ""));
+    }
+  };
 }
 
 /** Opções do qr-code-styling para um estilo, numa largura qualquer (preview, miniatura). */

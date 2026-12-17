@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { QrEditor, type QrStyle } from "@/components/QrEditor";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { LocalDateTime } from "@/components/LocalDateTime";
+import { showToast } from "@/components/Toaster";
 import { QrPayloadFields } from "@/components/qr-forms/QrPayloadFields";
 import { getStaticContent, QR_KINDS, STATIC_ONLY_KINDS, type QrKind } from "@/lib/qrContent";
 import { qrPayloadSchema } from "@/lib/qrPayloadSchema";
@@ -44,7 +45,6 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
 
   const encodedData = useMemo(() => {
     if (qrCode.type === "DYNAMIC" && qrCode.slug) {
@@ -75,7 +75,6 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
 
   async function handleSave() {
     setError(null);
-    setSaved(false);
     setSaving(true);
 
     const body: Record<string, unknown> = { name, style };
@@ -102,7 +101,7 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
       return;
     }
 
-    setSaved(true);
+    showToast("Alterações salvas com sucesso!");
     router.refresh();
   }
 
@@ -199,7 +198,6 @@ export function QrDetailClient({ qrCode }: { qrCode: QrCodeDetail }) {
             {error}
           </p>
         )}
-        {saved && <p className="text-sm font-medium text-green-700">Salvo.</p>}
         <button
           type="button"
           onClick={handleSave}

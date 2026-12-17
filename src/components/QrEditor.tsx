@@ -11,6 +11,7 @@ import {
   buildQrOptions,
   cornerColor,
   DEFAULT_FRAME_TEXT,
+  DEFAULT_FRAME_TEXT_COLOR,
   dotColor,
   FRAME_TEXT_MAX,
   FRAME_TYPES,
@@ -28,6 +29,8 @@ export type { QrStyle } from "@/lib/qrStyle";
 
 /** Largura do arquivo baixado (a moldura escala junto). */
 const DOWNLOAD_SIZE = 1024;
+/** Os mesmos formatos que o servidor aceita (qrStyleSchema). */
+const LOGO_TYPES = ["image/png", "image/jpeg", "image/svg+xml", "image/webp"];
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 /** Estilo neutro usado nas miniaturas de padrão e de moldura. */
@@ -160,7 +163,10 @@ export function QrEditor({
   function download(extension: "png" | "svg") {
     if (downloadBlockedReason) return;
     // Instância separada em alta resolução, pra o PNG não sair com 260px.
-    const qr = new QRCodeStyling(buildQrOptions(data, value, DOWNLOAD_SIZE));
+    const qr = new QRCodeStyling({
+      ...buildQrOptions(data, value, DOWNLOAD_SIZE),
+      type: extension === "svg" ? "svg" : "canvas",
+    });
     qr.applyExtension(frameExtension(() => value));
     qr.download({ extension, name: safeFileName(fileName) });
   }
@@ -169,6 +175,10 @@ export function QrEditor({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    if (!LOGO_TYPES.includes(file.type)) {
+      setLogoError("Arquivo não aceito: envie uma imagem PNG, JPEG, WebP ou SVG.");
+      return;
+    }
     if (file.size > 500_000) {
       setLogoError("Imagem muito grande (máx. 500KB)");
       return;
@@ -176,7 +186,12 @@ export function QrEditor({
     setLogoError(null);
     const reader = new FileReader();
     reader.onload = () => {
-      onChange({ ...value, image: reader.result as string });
+      // O tipo vem só da extensão do arquivo: abre a imagem para saber se é uma de verdade.
+      const image = new Image();
+      const uri = reader.result as string;
+      image.onload = () => onChange({ ...styleRef.current, image: uri });
+      image.onerror = () => setLogoError("Não foi possível abrir esta imagem. O arquivo pode estar corrompido.");
+      image.src = uri;
     };
     reader.readAsDataURL(file);
   }
@@ -291,7 +306,7 @@ export function QrEditor({
               Enviar
               <input
                 type="file"
-                accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                accept={LOGO_TYPES.join()}
                 onChange={handleLogoUpload}
                 className="sr-only"
               />
@@ -319,7 +334,11 @@ export function QrEditor({
               </Tile>
             ))}
           </div>
-          {logoError && <p className="mt-1 text-sm text-red-600">{logoError}</p>}
+          {logoError && (
+            <p role="alert" className="mt-1 text-sm text-red-600">
+              {logoError}
+            </p>
+          )}
         </Section>
 
         <Section title="Moldura">
@@ -338,7 +357,7 @@ export function QrEditor({
           </div>
 
           {value.frame && (
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {frameDef.hasText && (
                 <label className="block sm:col-span-2">
                   <input
@@ -354,10 +373,20 @@ export function QrEditor({
                 </label>
               )}
               <ColorField
-                label="Cor da moldura"
+                // "Texto abaixo" não tem faixa: a única cor dela é a do próprio texto.
+                label={frameType === "text-bottom" ? "Cor do texto" : "Cor da moldura"}
                 value={value.frame.color ?? frameDef.defaultColor}
                 onChange={(color) => value.frame && onChange({ ...value, frame: { ...value.frame, color } })}
               />
+              {frameDef.hasText && frameType !== "text-bottom" && (
+                <ColorField
+                  label="Cor do texto"
+                  value={value.frame.textColor ?? DEFAULT_FRAME_TEXT_COLOR}
+                  onChange={(textColor) =>
+                    value.frame && onChange({ ...value, frame: { ...value.frame, textColor } })
+                  }
+                />
+              )}
             </div>
           )}
         </Section>
